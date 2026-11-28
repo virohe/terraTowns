@@ -60,6 +60,7 @@ public final class SettlementTickEvents {
         SettlementManager manager = SettlementManager.get(level);
         RivalPosting.tick(server, level, manager);
         VillageRegistry.drain(level);
+        markDiscovered(level, manager);
         for (SettlementData settlement : manager.all()) {
             // Everything below reads the settlement's villagers. With nobody nearby those
             // entities aren't loaded and every entity query comes back empty — which, taken at
@@ -84,6 +85,19 @@ public final class SettlementTickEvents {
             GuardRecruitment.recruit(level, settlement);
             com.terraTowns.merchant.Merchants.tick(level, settlement);
             refreshJobs(server, level, manager, settlement);
+        }
+    }
+
+    /** Any settlement a player stands in is discovered: the World Atlas lists only those. */
+    private static void markDiscovered(ServerLevel level, SettlementManager manager) {
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            SettlementData here = manager.containing(player.blockPosition());
+            if (here != null && here.markDiscovered()) {
+                manager.setDirty();
+            }
         }
     }
 

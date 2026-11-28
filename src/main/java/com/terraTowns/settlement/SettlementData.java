@@ -113,6 +113,8 @@ public final class SettlementData {
 
     /** Whether the local gym leader has been defeated (gates job assignment + influence). */
     private boolean gymCleared;
+    /** A player has stood in it (the World Atlas lists only these). */
+    private boolean discovered;
     /** The settlement's one Gym Leader's Desk (see {@link GymDesk}), or null if none is placed. */
     @Nullable
     private BlockPos deskPos;
@@ -323,6 +325,18 @@ public final class SettlementData {
 
     public void setDeskPos(@Nullable BlockPos deskPos) {
         this.deskPos = deskPos;
+    }
+
+    /** Has a player been here? Owned or beaten settlements count as found. */
+    public boolean isDiscovered() {
+        return discovered || ownerId != null || gymCleared;
+    }
+
+    /** @return true if this changed it. */
+    public boolean markDiscovered() {
+        if (discovered) return false;
+        discovered = true;
+        return true;
     }
 
     public void setGymCleared(boolean gymCleared) {
@@ -582,6 +596,9 @@ public final class SettlementData {
         tag.putString("Tier", tier.id());
         tag.putInt("Radius", registrationRadius);
         tag.putBoolean("GymCleared", gymCleared);
+        if (discovered) {
+            tag.putBoolean("Discovered", true);
+        }
         if (deskPos != null) {
             tag.putLong("DeskPos", deskPos.asLong());
         }
@@ -664,6 +681,7 @@ public final class SettlementData {
         SettlementData data = new SettlementData(id, center, tier);
         data.registrationRadius = tag.getInt("Radius");
         data.gymCleared = tag.getBoolean("GymCleared");
+        data.discovered = tag.getBoolean("Discovered");
         data.deskPos = tag.contains("DeskPos") ? BlockPos.of(tag.getLong("DeskPos")) : null;
         data.rivalBeatenTier = tag.contains("RivalBeatenTier") ? tag.getInt("RivalBeatenTier") : -1;
         if (tag.contains("Name")) {

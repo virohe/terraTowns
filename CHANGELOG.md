@@ -5,6 +5,11 @@ Entries before 0.4.8 were reconstructed on 2026-09-27 from DESIGN.md and session
 project had no version control until then. Snapshots of 0.3.13 (partial) and 0.4.0+ are in
 `releases/terra-towns/`.
 
+## 0.6.1 — 2026-11-28
+- **Settlements remember being found.** A settlement is discovered once a player stands in it (owned
+  or beaten ones count as found), saved with the world. Terra Continental's World Atlas reads the
+  settlements through `integration/AtlasHook` for its per-continent village tracker.
+
 ## 0.6.0 — 2026-11-15
 - **Hamlet pieces on slopes are banked in** (playtest, 2026-11-10). A piece is lifted to its door's
   level, so on a slope its low side stood a block above the grass, and the template's bottom
