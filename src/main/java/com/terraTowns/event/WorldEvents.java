@@ -59,6 +59,7 @@ public final class WorldEvents {
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
         com.terraTowns.worldgen.HamletChunkPrefetch.reset();
+        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS) com.terraTowns.integration.ProfessorStarter.install();
         // Which job each profession belongs to: tags, else a guess (0.5.5). Before anything
         // staffs a job or counts workers.
         com.terraTowns.settlement.ProfessionJobs.classifyAll(level);

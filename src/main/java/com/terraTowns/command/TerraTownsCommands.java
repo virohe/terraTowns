@@ -57,7 +57,7 @@ public final class TerraTownsCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(
+        var root = event.getDispatcher().register(
                 Commands.literal("terraTowns")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("influence")
@@ -78,7 +78,42 @@ public final class TerraTownsCommands {
                                                 .executes(TerraTownsCommands::assignHamlet))))
                         .then(Commands.literal("tp")
                                 .then(Commands.argument("index", IntegerArgumentType.integer(1))
-                                        .executes(TerraTownsCommands::teleportToSettlement))));
+                                        .executes(TerraTownsCommands::teleportToSettlement)))
+                        .then(Commands.literal("claim-starter")
+                                .then(Commands.argument("pokemon", StringArgumentType.word())
+                                        .suggests(STARTERS)
+                                        .executes(TerraTownsCommands::claimStarter))));
+        // Typed in lower case as often as not (user, 2026-12-06).
+        event.getDispatcher().register(Commands.literal("terratowns").requires(src -> src.hasPermission(2)).redirect(root));
+    }
+
+    private static final SuggestionProvider<CommandSourceStack> STARTERS = (ctx, builder) -> {
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("random"));
+        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS && ctx.getSource().getPlayer() != null) {
+            names.addAll(com.terraTowns.integration.ProfessorStarter.starterNames(ctx.getSource().getPlayer()));
+        }
+        return SharedSuggestionProvider.suggest(names, builder);
+    };
+
+    /**
+     * /terraTowns claim-starter random|&lt;pokemon&gt;: the player's first Pokemon without visiting the
+     * Professor, for testing (user, 2026-12-06).
+     */
+    private static int claimStarter(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (!com.terraTowns.integration.Integrations.COBBLEMON_STARTERS) {
+            ctx.getSource().sendFailure(Component.literal("Cobblemon isn't loaded"));
+            return 0;
+        }
+        net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
+        String which = StringArgumentType.getString(ctx, "pokemon");
+        String refused = com.terraTowns.integration.ProfessorStarter.claim(player, which);
+        if (refused != null) {
+            ctx.getSource().sendFailure(Component.literal(refused));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Starter claimed"), true);
+        return 1;
     }
 
     /**

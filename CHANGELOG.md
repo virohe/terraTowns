@@ -5,6 +5,16 @@ Entries before 0.4.8 were reconstructed on 2026-09-27 from DESIGN.md and session
 project had no version control until then. Snapshots of 0.3.13 (partial) and 0.4.0+ are in
 `releases/terra-towns/`.
 
+## 0.6.2 — 2026-12-06
+- **The starter comes from the Professor** (user, 2026-12-06, TT-220). Cobblemon's
+  choose-your-starter screen and its "press M" hint are off: each player's starter choice is
+  locked as they join (`integration/ProfessorStarter` wraps Cobblemon's starter handler). The
+  Professor's first right-click gives a starter picked at random from Cobblemon's starter lists;
+  asking for the screen says the Professor has it.
+- **`/terratowns claim-starter random|<pokemon>`** (op) gives the starter without the Professor,
+  for testing: `random` as the Professor does, or a named species (from the starter lists with
+  their settings, else at level 5). `/terratowns` now works in lower case too.
+
 ## 0.6.1 — 2026-11-28
 - **Settlements remember being found.** A settlement is discovered once a player stands in it (owned
   or beaten ones count as found), saved with the world. Terra Continental's World Atlas reads the

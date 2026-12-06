@@ -39,10 +39,15 @@ public class ProfessorEntity extends Villager {
         if (data.getBoolean(GIFT_TAG)) {
             return false;
         }
+        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS
+                && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            String refused = com.terraTowns.integration.ProfessorStarter.claim(sp, "random");
+            if (refused != null) {
+                TerraTowns.LOGGER.info("[starter] the Professor gave {} no starter: {}", sp.getGameProfile().getName(), refused);
+                return false;
+            }
+        }
         data.putBoolean(GIFT_TAG, true);
-        // TODO(0.2): Cobblemon integration — give the first Pokeball + starter selection.
-        TerraTowns.LOGGER.info("TODO: Cobblemon integration — give starter pokeball to {}",
-                player.getGameProfile().getName());
         return true;
     }
 }

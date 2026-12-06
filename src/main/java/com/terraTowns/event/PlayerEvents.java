@@ -94,6 +94,18 @@ public final class PlayerEvents {
      * to draw. Runs at {@link EventPriority#LOWEST} so it observes any hamlet just claimed/built
      * by {@link #onPlayerLogin} above.
      */
+    /**
+     * The starter comes from the Professor, so a player without one has Cobblemon's starter choice
+     * locked as they join: no choose-your-starter pop-up (user, 2026-12-06).
+     */
+    @SubscribeEvent
+    public static void onPlayerLoginLockStarter(PlayerEvent.PlayerLoggedInEvent event) {
+        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS
+                && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.terraTowns.integration.ProfessorStarter.lock(sp);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlayerLoginSyncSettlements(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.getServer() == null) {
