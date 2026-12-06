@@ -88,7 +88,7 @@ public final class TerraTownsCommands {
     }
 
     private static final SuggestionProvider<CommandSourceStack> STARTERS = (ctx, builder) -> {
-        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("random"));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("random", "choose"));
         if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS && ctx.getSource().getPlayer() != null) {
             names.addAll(com.terraTowns.integration.ProfessorStarter.starterNames(ctx.getSource().getPlayer()));
         }
@@ -96,8 +96,9 @@ public final class TerraTownsCommands {
     };
 
     /**
-     * /terraTowns claim-starter random|&lt;pokemon&gt;: the player's first Pokemon without visiting the
-     * Professor, for testing (user, 2026-12-06).
+     * /terraTowns claim-starter random|choose|&lt;pokemon&gt;: the player's first Pokemon without visiting
+     * the Professor, for testing (user, 2026-12-06). {@code choose} opens the starter screen, as the
+     * Professor does.
      */
     private static int claimStarter(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -107,6 +108,14 @@ public final class TerraTownsCommands {
         }
         net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
         String which = StringArgumentType.getString(ctx, "pokemon");
+        if (which.equalsIgnoreCase("choose")) {
+            if (!com.terraTowns.integration.ProfessorStarter.offer(player)) {
+                ctx.getSource().sendFailure(Component.literal(player.getGameProfile().getName() + " already has a starter"));
+                return 0;
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal("Starter screen opened"), true);
+            return 1;
+        }
         String refused = com.terraTowns.integration.ProfessorStarter.claim(player, which);
         if (refused != null) {
             ctx.getSource().sendFailure(Component.literal(refused));

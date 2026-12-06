@@ -93,7 +93,7 @@
   "message.terra_towns.plaque.already": "This building already has a plaque (at %s, %s, %s). One plaque per building.",
   "message.terra_towns.plaque.no_settlement": "No settlement within range to register this building.",
   "message.terra_towns.plaque.not_owner": "This settlement belongs to another player.",
-  "message.terra_towns.professor.gift": "The Professor hands you your first Pokémon!",
+  "message.terra_towns.professor.gift": "The Professor asks which Pokémon you'd like to start with.",
   "message.terra_towns.professor.already": "The Professor has nothing more to give you.",
   "command.terra_towns.influence.granted": "Granted %s influence over settlement %s.",
   "command.terra_towns.influence.capped": "%s has reached their influence cap.",

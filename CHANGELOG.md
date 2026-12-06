@@ -5,6 +5,13 @@ Entries before 0.4.8 were reconstructed on 2026-09-27 from DESIGN.md and session
 project had no version control until then. Snapshots of 0.3.13 (partial) and 0.4.0+ are in
 `releases/terra-towns/`.
 
+## 0.6.3 — 2026-12-06
+- **You choose your starter at the Professor** (user, 2026-12-06: "let players choose"). Right-clicking
+  the Professor opens Cobblemon's own starter screen instead of handing out a random starter. The
+  screen still never appears before then. Close it without choosing and it stays open to you (M) until
+  you next join; the Professor can open it again any time until you have a starter.
+- `/terratowns claim-starter choose` opens the same screen without the Professor, for testing.
+
 ## 0.6.2 — 2026-12-06
 - **The starter comes from the Professor** (user, 2026-12-06, TT-220). Cobblemon's
   choose-your-starter screen and its "press M" hint are off: each player's starter choice is

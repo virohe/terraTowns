@@ -28,24 +28,21 @@ public class ProfessorEntity extends Villager {
     }
 
     /**
-     * Give the player their one-shot starter gift if they have not already received it.
-     * The flag lives on player persistent data (not the entity) so it survives the
-     * Professor being killed or replaced.
+     * The Professor's starter gift. With Cobblemon, this opens Cobblemon's starter screen so the
+     * player chooses (Cobblemon's own data says whether they already have one, so closing the
+     * screen and coming back works). Without it, a one-shot flag on the player's persistent data,
+     * which survives the Professor being killed or replaced.
      *
-     * @return true if a gift was (notionally) given this call; false if already claimed.
+     * @return true if the gift was offered this call; false if the player already has it.
      */
     public boolean tryGiveStarterGift(Player player) {
+        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS
+                && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            return com.terraTowns.integration.ProfessorStarter.offer(sp);
+        }
         var data = player.getPersistentData();
         if (data.getBoolean(GIFT_TAG)) {
             return false;
-        }
-        if (com.terraTowns.integration.Integrations.COBBLEMON_STARTERS
-                && player instanceof net.minecraft.server.level.ServerPlayer sp) {
-            String refused = com.terraTowns.integration.ProfessorStarter.claim(sp, "random");
-            if (refused != null) {
-                TerraTowns.LOGGER.info("[starter] the Professor gave {} no starter: {}", sp.getGameProfile().getName(), refused);
-                return false;
-            }
         }
         data.putBoolean(GIFT_TAG, true);
         return true;

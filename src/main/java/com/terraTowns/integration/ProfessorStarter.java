@@ -24,9 +24,9 @@ import java.util.Locale;
  * screen (user, 2026-12-06: "it should be a gameplay event rather than a selectable menu"). Wraps
  * Cobblemon's starter handler: every player's choice is locked as they join, so the screen and its
  * "press M" hint never show, and asking for the screen says where the starter comes from instead.
- * The Professor's first right-click gives a starter picked from Cobblemon's starter lists
- * ({@code ProfessorEntity#tryGiveStarterGift}); {@code /terraTowns claim-starter} does the same
- * for testing, or picks a named species.
+ * Right-clicking the Professor opens Cobblemon's starter screen ({@link #offer}), so the player
+ * still chooses, but only once they've met the Professor. {@code /terraTowns claim-starter} gives
+ * one without the Professor, for testing: random from the lists, or a named species.
  *
  * <p>Only touched when Cobblemon's starter API is there ({@link Integrations#COBBLEMON_STARTERS}).</p>
  */
@@ -62,8 +62,9 @@ public final class ProfessorStarter implements StarterHandler {
 
     @Override
     public void requestStarterChoice(ServerPlayer player) {
-        if (data(player).getStarterSelected()) {
-            inner.requestStarterChoice(player); // Cobblemon's own "already chosen"
+        GeneralPlayerData d = data(player);
+        if (d.getStarterSelected() || !d.getStarterLocked()) {
+            inner.requestStarterChoice(player); // "already chosen", or the Professor has opened the choice
             return;
         }
         player.sendSystemMessage(Component.literal("Your first Pokémon comes from the Professor.")
@@ -73,6 +74,21 @@ public final class ProfessorStarter implements StarterHandler {
     @Override
     public void chooseStarter(ServerPlayer player, String categoryName, int index) {
         inner.chooseStarter(player, categoryName, index); // refused while locked, as Cobblemon does
+    }
+
+    /**
+     * The Professor's offer: unlocks the player's starter choice and opens Cobblemon's own starter
+     * screen. Returns false if they already have a starter. Closing the screen without choosing
+     * leaves the choice open (M reopens it) until they next join, when it locks again.
+     */
+    public static boolean offer(ServerPlayer player) {
+        GeneralPlayerData d = data(player);
+        if (d.getStarterSelected()) return false;
+        d.setStarterLocked(false);
+        save(d);
+        d.sendToPlayer(player);
+        Cobblemon.INSTANCE.getStarterHandler().requestStarterChoice(player);
+        return true;
     }
 
     /** Locks the starter choice of a player who has none, and tells their client. */
