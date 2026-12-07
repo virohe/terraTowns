@@ -5,6 +5,17 @@ Entries before 0.4.8 were reconstructed on 2026-09-27 from DESIGN.md and session
 project had no version control until then. Snapshots of 0.3.13 (partial) and 0.4.0+ are in
 `releases/terra-towns/`.
 
+## 0.6.4 — 2026-12-06
+
+- **Groves grown together are cleared over the hamlet** (TT-221). Touching trunks in a dense grove
+  flooded into one "tree" over the 2,500-log guard, which was then left standing whole among the
+  houses. Now the part over the hamlet is felled, and any piece left with no trunk to the ground goes
+  too; the rest of the grove stands.
+- **Bare dirt round a hamlet turns to grass** (TT-222). Where houses and farms were cut into a slope,
+  the exposed dirt takes its neighbours' surface (grass, mostly). Only plain dirt, outside the
+  buildings and farms.
+
+
 ## 0.6.3 — 2026-12-06
 - **You choose your starter at the Professor** (user, 2026-12-06: "let players choose"). Right-clicking
   the Professor opens Cobblemon's own starter screen instead of handing out a random starter. The

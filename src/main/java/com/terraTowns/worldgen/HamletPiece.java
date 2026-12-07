@@ -488,6 +488,7 @@ public final class HamletPiece {
         if (CLEAR_HAMLET_TREES) {
             clearTreesAround(footprints);
         }
+        regrassBareDirt(footprints);
 
         // 4. Lamps last, beside the walkways (see LAMP_MAX).
         Map<String, Object> lighting = placeLamps(footprints);
@@ -1503,9 +1504,13 @@ public final class HamletPiece {
                 }
             }
             if (tree.size() >= TREE_MAX_LOGS) {
-                // A giant (or trees grown together into one mass). Cutting it partway is what
-                // left soil and canopy hanging in the air; leave the whole thing standing.
+                // A giant, or a grove grown together into one mass (BWG groves, dark oak). Left
+                // standing whole, it stood among the houses with its canopy (playtest 2026-12-06,
+                // TT-221). Fell what is over the hamlet, and whatever that leaves hanging.
+                Set<BlockPos> cut = overHamlet(tree, box, footprints);
                 tooBig.addAll(tree);
+                tooBig.removeAll(cut);
+                felled.addAll(cut);
                 continue;
             }
             felled.addAll(tree);
@@ -1609,6 +1614,36 @@ public final class HamletPiece {
     }
 
     /**
+     * Bare dirt left open to the sky round the hamlet, where houses and farms were cut into a slope
+     * or the ground was levelled, takes its neighbours' surface (grass, mostly): cut slopes read as
+     * raw earth (playtest 2026-12-06, TT-222). Only plain dirt, only outside the buildings.
+     */
+    private void regrassBareDirt(List<int[]> footprints) {
+        if (footprints.isEmpty()) {
+            return;
+        }
+        int[] box = perimeter(footprints, TREE_CLEAR_MARGIN + 4);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int min = level.getMinBuildHeight();
+        for (int x = box[0]; x <= box[2]; x++) {
+            for (int z = box[1]; z <= box[3]; z++) {
+                p.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+                BlockState st = level.getBlockState(p);
+                while (p.getY() > min && (st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) {
+                    p.move(Direction.DOWN);
+                    st = level.getBlockState(p);
+                }
+                if (!st.is(Blocks.DIRT) || isStructure(footprints, p)) {
+                    continue;
+                }
+                BlockPos at = p.immutable();
+                BlockState surface = neighbourSurface(at);
+                set(at, surface != null ? surface : Blocks.GRASS_BLOCK.defaultBlockState());
+            }
+        }
+    }
+
+    /**
      * {@code removed} was a trunk block and is now air: if it stood on dirt (vanilla turns the
      * grass under a growing trunk into dirt), give that ground the surface its neighbours have.
      */
@@ -1697,6 +1732,51 @@ public final class HamletPiece {
      * blocks, caps, fungi, fruit) — outside every placed piece, and not something that looks
      * built. Roots count too; below the ground they're backfilled rather than left as holes.
      */
+    /**
+     * The part of a tree mass too big to fell whole that should go: every piece over the clear box
+     * {@code box}, and every piece outside it left with no trunk down to the ground once those are
+     * gone. A piece touching an unexplored part of the mass (the flood stopped at its cap) stays, as
+     * it may stand on a trunk further out.
+     */
+    private Set<BlockPos> overHamlet(Set<BlockPos> tree, int[] box, List<int[]> footprints) {
+        Set<BlockPos> cut = new HashSet<>();
+        Set<BlockPos> rest = new HashSet<>();
+        for (BlockPos b : tree) {
+            boolean inside = b.getX() >= box[0] && b.getX() <= box[2] && b.getZ() >= box[1] && b.getZ() <= box[3];
+            (inside ? cut : rest).add(b);
+        }
+        Set<BlockPos> held = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+        for (BlockPos b : rest) {
+            BlockState below = level.getBlockState(b.below());
+            boolean grounded = !below.isAir() && !below.is(BlockTags.LEAVES) && !tree.contains(b.below())
+                    && below.getFluidState().isEmpty();
+            boolean frontier = false;
+            for (int dx = -1; dx <= 1 && !frontier; dx++) {
+                for (int dy = -1; dy <= 1 && !frontier; dy++) {
+                    for (int dz = -1; dz <= 1 && !frontier; dz++) {
+                        BlockPos n = b.offset(dx, dy, dz);
+                        frontier = !tree.contains(n) && isTreePart(footprints, n, level.getBlockState(n));
+                    }
+                }
+            }
+            if ((grounded || frontier) && held.add(b)) q.add(b);
+        }
+        while (!q.isEmpty()) {
+            BlockPos c = q.poll();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        BlockPos n = c.offset(dx, dy, dz);
+                        if (rest.contains(n) && held.add(n)) q.add(n);
+                    }
+                }
+            }
+        }
+        for (BlockPos b : rest) if (!held.contains(b)) cut.add(b);
+        return cut;
+    }
+
     private boolean isTreePart(List<int[]> footprints, BlockPos pos, BlockState st) {
         if (st.isAir() || !st.getFluidState().isEmpty() || isTerrain(st) || st.is(BlockTags.LEAVES)
                 || isStructure(footprints, pos)) {
